@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boufi Eats – MAS dashboard</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1f3a5f;--acc:#2f6db5}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19212c;--ink:#e6edf6;--acc:#6aa5ee}}
+body{font-family:system-ui;background:var(--bg);color:var(--ink);margin:0;padding:24px}
+main{max-width:860px;margin:auto}.card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px #0002}
+form{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{font-size:12px;display:flex;flex-direction:column;gap:4px}
+input{width:90px;padding:6px;border-radius:6px;border:1px solid #8884;background:transparent;color:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi b{display:block;font-size:26px}</style></head><body><main>
+<h1>Boufi Eats – multi-agent delivery simulation</h1>
+<div class="card"><form id="f">
+<label>Customers<input name="customers" type="number" value="12" min="1"></label>
+<label>Couriers<input name="couriers" type="number" value="3" min="1"></label>
+<label>Restaurants<input name="restaurants" type="number" value="3" min="1"></label>
+<label>Ticks<input name="ticks" type="number" value="300" min="10"></label>
+<label>Seed<input name="seed" type="number" value="0" min="0"></label>
+<button>Run simulation</button></form></div>
+<div class="card kpis" id="out"><span>Press “Run simulation”.</span></div>
+<script>
+document.getElementById("f").onsubmit = async e => {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target));
+  const out = document.getElementById("out"); out.textContent = "Running…";
+  const r = await fetch("/api/simulate?" + q);
+  if (!r.ok) { out.textContent = "Invalid parameters."; return; }
+  const d = await r.json(); out.textContent = "";
+  const labels = {orders_placed:"Orders placed", orders_delivered:"Delivered", avg_delivery_ticks:"Avg delivery (ticks)",
+    max_delivery_ticks:"Max delivery (ticks)", courier_utilisation:"Courier utilisation", messages_exchanged:"Messages"};
+  for (const [k, l] of Object.entries(labels)) {
+    const div = document.createElement("div"); div.className = "kpi";
+    const b = document.createElement("b"); b.textContent = d[k] ?? "–";
+    div.append(b, l); out.appendChild(div);
+  }
+};
+</script></main></body></html>
